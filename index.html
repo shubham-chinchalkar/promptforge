@@ -27,6 +27,7 @@
     <label><input type="checkbox" id="useSitemap" checked> use sitemap.xml</label> <button id="crawlGo">Crawl</button></div>
   <div class="pane" data-p="text" hidden><p>Drop .txt / .md / .html files, or paste content below.</p><input type="file" id="rawFiles" multiple accept=".txt,.md,.markdown,.html,.htm">
     <input id="pasteUrl" placeholder="URL this text belongs to (optional)"><textarea id="pasteText" rows="6" placeholder="Paste page content"></textarea><button id="addPaste">Add page</button></div>
+  <p><button id="loadDemo">Load demo pages (product, collection, service, pricing, local, blog)</button> <span class="note">Then pick provider “Demo (offline)” to try it without a key.</span></p>
   <p id="srcStatus" class="status"></p>
 </section>
 
@@ -67,6 +68,6 @@
   <div class="scroll"><table id="promptTbl"><thead><tr><th>Prompt</th><th>URL</th><th>Page</th><th>Type</th><th>Source</th><th>Keyword</th></tr></thead><tbody></tbody></table></div>
 </section>
 </main>
-<footer><a href="https://github.com/">Source on GitHub</a> · MIT</footer>
+<footer><a href="https://github.com/Schinchu/promptforge">Source on GitHub</a> · MIT</footer>
 <script type="module" src="src/main.js"></script>
 </body></html>

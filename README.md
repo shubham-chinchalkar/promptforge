@@ -6,6 +6,35 @@ It does not track AI visibility. It produces a clean prompt list (CSV/XLSX) to i
 
 **Browser-only, zero build step, zero dependencies.** Your API keys go directly from your browser to the provider you choose.
 
+## Screenshots
+
+Taken from the running app using the bundled `examples/` data and the offline Demo provider (so prompt wording is templated; a real LLM gives much richer prompts).
+
+| Home | Pages auto-classified | Generated prompts |
+|---|---|---|
+| ![Home](docs/01-home.png) | ![Pages](docs/02-pages-classified.png) | ![Prompts](docs/03-generated-prompts.png) |
+
+## Try it in 60 seconds (no API key)
+
+1. `python3 -m http.server 8080` and open http://localhost:8080
+2. Click **Load demo pages** (or upload `examples/screaming-frog-all-page-text/` in the Screaming Frog tab).
+3. Keep provider **Demo (offline)** and press **Generate prompts**.
+4. Filter by page type, export CSV/XLSX.
+
+## Things to check
+
+- [ ] `npm test` passes (15 tests, Node 22, no installs)
+- [ ] Screaming Frog folder import detects: product, collection-category, service, pricing, local-location, blog-article (the `examples/` folder)
+- [ ] `examples/internal_all.csv` imports through the **Crawler CSV** tab (URL/title/H1 auto-mapped)
+- [ ] Changing a page's type in the table changes the prompt mix on the next run
+- [ ] Unticking a prompt type (e.g. `local-intent`) removes it from results
+- [ ] With a real key (OpenAI / Anthropic / Gemini / Ollama): prompts are topic-specific and tagged `Content`
+- [ ] With Search Console connected: prompts are tagged `GSC` and show the keyword
+- [ ] URL fetch / crawl work once a CORS proxy is set (see below)
+- [ ] Reload the page: your pages and prompts are restored (IndexedDB)
+
+Not yet verified against live services (only stubbed in tests): the LLM providers, Search Console, DataForSEO, SerpAPI.
+
 ## Ways to bring in content
 
 | Input | How |

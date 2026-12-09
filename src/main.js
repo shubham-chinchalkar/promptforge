@@ -157,3 +157,17 @@ $('copyAll').onclick = () => navigator.clipboard.writeText(toPlainList(filtered(
 // resume previous session
 load('pages').then((p) => { if (p?.length) { S.pages = p; renderPages(); status(`Restored ${p.length} pages from your last session.`); } }).catch(() => {});
 load('prompts').then((p) => { if (p?.length) { S.prompts = p; renderPrompts(); } }).catch(() => {});
+
+// demo data
+$('loadDemo').onclick = () => {
+  const mk = (path, title, text) => ({ url: `https://www.trailco.example/${path}`, title, h1: title, metaDescription: '', text: (title + '. ' + text + ' ').repeat(6), origin: 'demo' });
+  addPages([
+    mk('products/apex-trail-shoe', 'Apex Trail Running Shoe', 'Add to cart. Free shipping. Rock plate, wide toe box, Vibram outsole.'),
+    mk('collections/trail-running-shoes', 'Trail Running Shoes', 'Showing 24 products. Sort by price. Filter by cushioning and terrain.'),
+    mk('services/gait-analysis', 'Gait Analysis Service', 'Book a free consultation. Our process: 3D scan, fitting, follow-up.'),
+    mk('pricing', 'Pricing', 'Starter $19 per month billed annually. Compare plans.'),
+    mk('locations/denver', 'Running Store in Denver', 'Visit us. Opening hours 9-7. Get directions.'),
+    mk('blog/how-to-choose-trail-shoes', 'How to Choose Trail Running Shoes', 'Beginner guide: lugs, rock plates, drop and fit.'),
+  ]);
+  status('Demo pages loaded. Choose the “Demo (offline)” provider and hit Generate.');
+};

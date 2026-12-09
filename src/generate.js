@@ -13,11 +13,21 @@ Rules:
 - Vary phrasing and specificity. No near-duplicates.
 - Return ONLY a JSON array of objects: [{"prompt": string, "type": string}] where type is one of the requested types.`;
 
+/** Best human label for a page: H1 > title > first text line > URL slug. SF text exports have no title/H1. */
+export function pageLabel(page) {
+  if (page.h1) return page.h1;
+  if (page.title) return page.title;
+  const first = (page.text || '').split(/\n|(?<=[.!?])\s/)[0].trim();
+  if (first && first.length >= 4 && first.length <= 90) return first.replace(/[.:]$/, '');
+  try { return decodeURIComponent(new URL(page.url).pathname.split('/').filter(Boolean).pop() || new URL(page.url).host).replace(/[-_]+/g, ' '); } catch { return page.url; }
+}
+
 export function buildUserPrompt(page, pageType, counts, context = {}) {
   const want = Object.entries(counts).filter(([, n]) => n > 0).map(([t, n]) => `${n} x ${t}`).join(', ');
   const lines = [
     `PAGE TYPE: ${pageType}`,
     `GUIDANCE: ${PAGE_GUIDANCE[pageType] || PAGE_GUIDANCE.other}`,
+    `TOPIC: ${pageLabel(page)}`,
     `URL: ${page.url}`,
     page.title && `TITLE: ${page.title}`,
     page.h1 && `H1: ${page.h1}`,
@@ -68,7 +78,7 @@ export async function generateAll(pages, opts) {
     const source = sourceFor(ctx);
     const keyword = ctx.queries?.[0] || ctx.seeds?.[0] || '';
     const rows = parseLlmPrompts(raw).filter((r) => !exclude.includes(r.type)).slice(0, n).map((r) => ({
-      prompt: r.prompt, url: page.url, title: page.title || page.h1, pageType, type: r.type, source, keyword,
+      prompt: r.prompt, url: page.url, title: pageLabel(page), pageType, type: r.type, source, keyword,
     }));
     onResult?.(rows);
     return rows;

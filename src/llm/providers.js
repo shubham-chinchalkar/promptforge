@@ -1,5 +1,6 @@
 // Browser-direct LLM calls. Keys never leave the browser except to the chosen provider.
 export const PROVIDERS = {
+  demo:      { label: 'Demo (offline, no key)', models: ['template'], needsKey: false },
   openai:    { label: 'OpenAI',    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1-mini'], needsKey: true },
   anthropic: { label: 'Anthropic', models: ['claude-sonnet-4-5', 'claude-haiku-4-5'], needsKey: true },
   gemini:    { label: 'Google Gemini', models: ['gemini-2.0-flash', 'gemini-1.5-pro'], needsKey: true },
@@ -39,6 +40,29 @@ export async function complete({ provider, model, apiKey, system, user, temperat
         { model, stream: false, options: { temperature }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }, signal);
       return j.message?.content || '';
     }
+    case 'demo': return demoComplete(user);
     default: throw new Error(`Unknown provider ${provider}`);
   }
+}
+
+// Offline template generator so the app can be tried without any API key. Not a real LLM: output is templated.
+const DEMO = {
+  question: (t) => `What should I know about ${t} before deciding?`,
+  comparison: (t) => `How does ${t} compare with other options, and which is better for me?`,
+  recommendation: (t) => `What is the best ${t} for someone on a mid-range budget?`,
+  'use-case': (t) => `I need ${t} for everyday use. What should I look for?`,
+  'problem-solution': (t) => `I keep having problems and need help. Can ${t} fix it?`,
+  audience: (t) => `Is ${t} a good fit for a beginner or an experienced user?`,
+  'pricing-cost': (t) => `How much does ${t} usually cost and what affects the price?`,
+  alternatives: (t) => `What are good alternatives to ${t}?`,
+  'local-intent': (t) => `Where can I find ${t} near me?`,
+  'how-to': (t) => `How do I get started with ${t} step by step?`,
+};
+export function demoComplete(user) {
+  const topic = ((user.match(/^TOPIC: (.+)$/m) || user.match(/^H1: (.+)$/m) || [])[1] || 'this').toLowerCase();
+  const out = [];
+  for (const m of user.matchAll(/(\d+) x ([a-z-]+)/g)) for (let i = 0; i < +m[1]; i++) {
+    const base = DEMO[m[2]]?.(topic); if (base) out.push({ prompt: i ? base.replace(/\?$/, ` (angle ${i + 1})?`) : base, type: m[2] });
+  }
+  return JSON.stringify(out);
 }

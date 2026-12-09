@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { classifyPage, allocate, schemaTypesFromHtml, PAGE_TYPES, MIX } from '../src/classify.js';
 import { urlFromFilename, parseCrawlerCsv, mergeMeta } from '../src/ingest/screamingfrog.js';
 import { dedupe } from '../src/dedupe.js';
-import { parseLlmPrompts, buildUserPrompt, sourceFor, generateAll } from '../src/generate.js';
+import { parseLlmPrompts, buildUserPrompt, sourceFor, generateAll, pageLabel } from '../src/generate.js';
 import { parseSitemapXml, extractLinks, proxied } from '../src/ingest/crawler.js';
 import { extractFromHtml, extractFromMarkdown } from '../src/ingest/extract.js';
 import { toCsv } from '../src/export.js';
@@ -109,4 +109,16 @@ test('queue retries 429 with backoff then succeeds; non-retryable fails fast', a
   const q = new JobQueue({ concurrency: 2, retries: 2, baseDelay: 5 }); let n = 0;
   const r = await q.run(['a', 'b'], async (x) => { if (x === 'a' && n++ < 1) { const e = new Error('rl'); e.status = 429; throw e; } if (x === 'b') { const e = new Error('bad'); e.status = 400; throw e; } return x; });
   assert.equal(q.stats.done, 1); assert.equal(q.stats.failed, 1); assert.equal(q.stats.retried, 1); assert.equal(r.length, 2);
+});
+
+test('demo provider returns parseable prompts for requested counts', async () => {
+  const { complete } = await import('../src/llm/providers.js');
+  const raw = await complete({ provider: 'demo', user: 'TOPIC: Trail Shoes\nGenerate exactly: 2 x recommendation, 1 x pricing-cost.' });
+  const r = parseLlmPrompts(raw); assert.equal(r.length, 3); assert.equal(r[2].type, 'pricing-cost');
+});
+
+test('pageLabel falls back from H1 to first line to URL slug', () => {
+  assert.equal(pageLabel({ h1: 'H', title: 'T', text: '', url: 'https://a.com/x' }), 'H');
+  assert.equal(pageLabel({ text: 'Apex Trail Shoe. Add to cart.', url: 'https://a.com/x' }), 'Apex Trail Shoe');
+  assert.equal(pageLabel({ text: '', url: 'https://a.com/products/apex-trail-shoe' }), 'apex trail shoe');
 });
