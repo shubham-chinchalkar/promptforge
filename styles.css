@@ -1,0 +1,18 @@
+:root{--bg:#0f1115;--card:#171a21;--line:#2a2f3a;--tx:#e8eaf0;--mut:#9aa3b2;--ac:#6ea8fe;--ok:#4ade80;--bad:#f87171}
+@media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--card:#fff;--line:#dfe3ea;--tx:#161a22;--mut:#5b6575;--ac:#2563eb}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+.hero{max-width:980px;margin:0 auto;padding:32px 20px 8px}.hero h1{margin:0 0 8px;font-size:32px}
+main{max-width:980px;margin:0 auto;padding:0 20px 40px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+h2{margin:0 0 12px;font-size:18px;display:flex;gap:10px;align-items:center}h2 span{background:var(--ac);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+small{color:var(--mut);font-weight:400}.note,.status{color:var(--mut);font-size:13px;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:8px 0}label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+textarea{width:100%}button{cursor:pointer}button.primary{background:var(--ac);color:#fff;border:0;padding:10px 18px;font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
+.scroll{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{position:sticky;top:0;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips label{display:flex;flex-direction:row;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--tx)}
+.queue{margin-top:12px;display:flex;gap:14px;flex-wrap:wrap;color:var(--mut)}.queue b{color:var(--tx)}.queue .f{color:var(--bad)}
+footer{text-align:center;color:var(--mut);padding:20px}code{background:var(--bg);padding:1px 5px;border-radius:4px}

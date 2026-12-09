@@ -1,0 +1,11 @@
+{
+  "name": "promptforge",
+  "version": "1.0.0",
+  "description": "Generate natural-language prompts for testing AI search visibility from your site's content. Browser-only, no build step.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}

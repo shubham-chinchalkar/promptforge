@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptForge – AI search prompt generator for any website page</title>
+<meta name="description" content="Generate realistic AI-search prompts for blogs, products, services, collections and any page. Browser-only; your keys never leave your device.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <h1>PromptForge</h1>
+  <p>Turn <b>any page of your site</b> — blog posts, products, collections, services, pricing, local pages, docs — into the prompts people ask ChatGPT, Perplexity, Gemini &amp; Google AI Mode. Import them into your AI-visibility tracker.</p>
+  <p class="note">Runs 100% in your browser. API keys go straight to the provider you pick. Nothing is uploaded to a server.</p>
+</header>
+<main>
+<section class="card"><h2><span>1</span> Content source</h2>
+  <div class="tabs" id="srcTabs">
+    <button data-t="sf" class="on">Screaming Frog</button><button data-t="csv">Crawler CSV</button>
+    <button data-t="urls">Paste URLs</button><button data-t="crawl">Crawl a site</button><button data-t="text">Text / HTML / MD</button>
+  </div>
+  <div class="pane" data-p="sf"><p>Bulk Export → Web → <b>All Page Text</b>. Select the exported folder (or all .txt files).</p>
+    <input type="file" id="sfFiles" webkitdirectory multiple> <label>+ optional standard export CSV (titles/H1s): <input type="file" id="sfMeta" accept=".csv"></label></div>
+  <div class="pane" data-p="csv" hidden><p>Upload a crawl CSV from Screaming Frog, Sitebulb, Ahrefs, Semrush or any tool with a URL column. Pages are then fetched for body text (needs a CORS proxy), or merged with text files from the Screaming Frog tab.</p>
+    <input type="file" id="csvFile" accept=".csv"> <label><input type="checkbox" id="csvFetch" checked> fetch page text</label></div>
+  <div class="pane" data-p="urls" hidden><textarea id="urlList" rows="6" placeholder="One URL per line"></textarea><button id="fetchUrls">Fetch &amp; extract</button></div>
+  <div class="pane" data-p="crawl" hidden><input id="crawlStart" placeholder="https://example.com"> <label>max pages <input type="number" id="crawlMax" value="50" min="1" max="500"></label>
+    <label><input type="checkbox" id="useSitemap" checked> use sitemap.xml</label> <button id="crawlGo">Crawl</button></div>
+  <div class="pane" data-p="text" hidden><p>Drop .txt / .md / .html files, or paste content below.</p><input type="file" id="rawFiles" multiple accept=".txt,.md,.markdown,.html,.htm">
+    <input id="pasteUrl" placeholder="URL this text belongs to (optional)"><textarea id="pasteText" rows="6" placeholder="Paste page content"></textarea><button id="addPaste">Add page</button></div>
+  <p id="srcStatus" class="status"></p>
+</section>
+
+<section class="card"><h2><span>2</span> LLM</h2>
+  <div class="row"><label>Provider <select id="provider"></select></label><label>Model <input id="model" list="modelList"><datalist id="modelList"></datalist></label>
+  <label id="keyWrap">API key <input id="apiKey" type="password" autocomplete="off"></label><label id="ollamaWrap" hidden>Ollama URL <input id="ollamaUrl" value="http://localhost:11434"></label></div>
+  <p class="note">Anthropic and OpenAI calls are made directly from your browser. Ollama needs <code>OLLAMA_ORIGINS=*</code>.</p>
+</section>
+
+<section class="card"><h2><span>3</span> Enrichment <small>(optional)</small></h2>
+  <details><summary>Google Search Console — real queries per URL</summary>
+    <div class="row"><label>OAuth client ID <input id="gscClient" placeholder="xxxx.apps.googleusercontent.com"></label><button id="gscSignIn">Sign in</button>
+    <label>Property <select id="gscSite"></select></label><label>Days <select id="gscDays"><option>7</option><option>28</option><option selected>90</option><option>180</option><option>480</option></select></label><button id="gscPull">Pull queries</button></div><p id="gscStatus" class="status"></p></details>
+  <details><summary>DataForSEO / SerpAPI — People Also Ask &amp; AI Overviews</summary>
+    <div class="row"><label>Service <select id="serpSvc"><option value="dfs">DataForSEO</option><option value="serpapi">SerpAPI</option></select></label>
+    <label>Login / API key <input id="serpLogin"></label><label>Password <input id="serpPass" type="password"></label></div>
+    <p class="note">Uses each page's top GSC query (or H1 if no GSC). Calls are billed by the provider.</p></details>
+  <details><summary>Seed keywords &amp; questions</summary><textarea id="seeds" rows="5" placeholder="One per line. They are matched to the most relevant page."></textarea></details>
+  <details><summary>CORS proxy (for crawling &amp; SERP APIs)</summary><input id="proxy" placeholder="https://promptforge-proxy.yourname.workers.dev"><p class="note">Deploy <code>proxy/worker.js</code> to Cloudflare Workers (free). Needed for URL fetch, crawl and SerpAPI.</p></details>
+</section>
+
+<section class="card"><h2><span>4</span> Pages <small id="pageCount"></small></h2>
+  <p class="note">Each page is auto-classified (product, collection, service, blog…). Override if needed — the type steers the prompt mix.</p>
+  <div class="scroll"><table id="pagesTbl"><thead><tr><th>URL</th><th>Detected type</th><th>chars</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card"><h2><span>5</span> Generate</h2>
+  <div class="row"><label>Max prompts / URL <input type="range" id="maxPer" min="3" max="30" value="10"><b id="maxPerVal">10</b></label>
+  <label>Concurrency <input type="number" id="conc" value="3" min="1" max="8"></label></div>
+  <div id="excl" class="chips"></div>
+  <button id="go" class="primary">Generate prompts</button> <button id="stop" hidden>Stop</button>
+  <div id="queue" class="queue"></div>
+</section>
+
+<section class="card"><h2>Prompts <small id="rowCount"></small></h2>
+  <div class="row"><select id="fUrl"><option value="">All URLs</option></select><select id="fPage"><option value="">All page types</option></select><select id="fType"><option value="">All prompt types</option></select><select id="fSrc"><option value="">All sources</option></select>
+  <button id="expCsv">CSV</button><button id="expXlsx">XLSX</button><button id="copyAll">Copy all</button></div>
+  <div class="scroll"><table id="promptTbl"><thead><tr><th>Prompt</th><th>URL</th><th>Page</th><th>Type</th><th>Source</th><th>Keyword</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+<footer><a href="https://github.com/">Source on GitHub</a> · MIT</footer>
+<script type="module" src="src/main.js"></script>
+</body></html>
