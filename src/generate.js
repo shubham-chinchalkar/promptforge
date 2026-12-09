@@ -64,8 +64,11 @@ export function parseLlmPrompts(raw, allowedTypes = PROMPT_TYPES) {
  * @param opts   {llm:{provider,model,apiKey,ollamaUrl}, maxPerUrl, exclude, context: Map(url->{queries,paa,seeds,aiOverview}), pageTypeOverrides, onQueue, signal}
  */
 export async function generateAll(pages, opts) {
-  const { llm, maxPerUrl = 10, exclude = [], context = new Map(), onQueue, concurrency = 3, onResult } = opts;
-  const queue = new JobQueue({ concurrency, onUpdate: onQueue });
+  const { llm, maxPerUrl = 10, exclude = [], context = new Map(), onQueue, onResult } = opts;
+  // The free anonymous endpoint is rate limited (~1 request / 15 s): go one at a time and back off hard.
+  const free = llm.provider === 'pollinations';
+  const concurrency = free ? 1 : (opts.concurrency ?? 3);
+  const queue = new JobQueue({ concurrency, onUpdate: onQueue, ...(free ? { retries: 4, baseDelay: 8000 } : {}) });
   opts.queueRef?.(queue);
   const results = await queue.run(pages, async (page) => {
     const pageType = opts.pageTypeOverrides?.[page.url] || classifyPage(page);

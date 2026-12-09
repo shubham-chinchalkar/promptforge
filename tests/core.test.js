@@ -122,3 +122,21 @@ test('pageLabel falls back from H1 to first line to URL slug', () => {
   assert.equal(pageLabel({ text: 'Apex Trail Shoe. Add to cart.', url: 'https://a.com/x' }), 'Apex Trail Shoe');
   assert.equal(pageLabel({ text: '', url: 'https://a.com/products/apex-trail-shoe' }), 'apex trail shoe');
 });
+
+test('crawler reports a clear error instead of silently returning 0 pages', async () => {
+  const { crawlSite, fetchText } = await import('../src/ingest/crawler.js');
+  const real = globalThis.fetch; globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
+  try {
+    const errs = []; const pages = await crawlSite('https://a.com/', { maxPages: 2, onError: (e) => errs.push(e) });
+    assert.equal(pages.length, 0); assert.match(errs[0], /CORS/);
+    await assert.rejects(fetchText('https://a.com', { proxy: 'https://p.dev' }), /Proxy request failed/);
+  } finally { globalThis.fetch = real; }
+});
+
+test('free pollinations provider posts OpenAI-style body and parses reply', async () => {
+  const { complete } = await import('../src/llm/providers.js');
+  const real = globalThis.fetch; let seen;
+  globalThis.fetch = async (u, o) => { seen = { u, b: JSON.parse(o.body) }; return { ok: true, json: async () => ({ choices: [{ message: { content: '[]' } }] }) }; };
+  try { assert.equal(await complete({ provider: 'pollinations', model: 'openai', system: 's', user: 'u' }), '[]'); assert.match(seen.u, /pollinations/); assert.equal(seen.b.messages.length, 2); }
+  finally { globalThis.fetch = real; }
+});

@@ -66,6 +66,10 @@ Every prompt is tagged with its source (Content, GSC, AI Overview, PAA, Keyword)
 
 OpenAI, Anthropic, Google Gemini, and local Ollama (`OLLAMA_ORIGINS=*`).
 
+**No key or signup?** Two options:
+- **Free – no signup (Pollinations):** anonymous public endpoint, no account needed. It is rate limited (roughly one request per 15 s for anonymous use), so the app runs one page at a time and backs off. Community-run, so uptime and quality vary; treat it as a way to try the tool, not for big crawls. Prompts you send go to a third party.
+- **Demo (offline):** templated prompts, no network, only for trying the UI.
+
 ## Engineering notes
 
 - Concurrency-limited queue with exponential backoff (429/5xx retried, 4xx fail fast).
@@ -84,7 +88,7 @@ Deploy: push to GitHub and enable **Pages → GitHub Actions** (workflow include
 
 ### CORS proxy
 
-Browsers cannot fetch arbitrary sites or SerpAPI. Deploy `proxy/worker.js` on Cloudflare Workers (free), restrict `ALLOWED_ORIGIN`, and paste its URL in *Settings → CORS proxy*. The Screaming Frog, CSV-text, paste and file routes need no proxy.
+Browsers cannot fetch arbitrary sites or SerpAPI. By default the app uses the free public allorigins.win proxy (tick box in *Enrichment → CORS proxy*; page URLs pass through that third party, so public pages only, and it can be slow or rate limited). For reliable use, deploy your own below. Deploy `proxy/worker.js` on Cloudflare Workers (free), restrict `ALLOWED_ORIGIN`, and paste its URL in *Settings → CORS proxy*. The Screaming Frog, CSV-text, paste and file routes need no proxy.
 
 ## Layout
 

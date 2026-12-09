@@ -10,7 +10,12 @@ export function proxied(url, proxy) {
 }
 
 export async function fetchText(url, { proxy = '', signal } = {}) {
-  const res = await fetch(proxied(url, proxy), { signal });
+  let res;
+  try { res = await fetch(proxied(url, proxy), { signal }); }
+  catch (e) {
+    // A network-level TypeError from a browser nearly always means CORS (no proxy) or a dead proxy.
+    throw new Error(proxy ? `Proxy request failed for ${url} (proxy down or blocked?)` : `Blocked by the browser (CORS) for ${url} - enable a CORS proxy`);
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.text();
 }
@@ -35,7 +40,7 @@ export async function discoverSitemapUrls(site, opts = {}, limit = 200) {
     try {
       const { isIndex, locs } = parseSitemapXml(await fetchText(sm, opts));
       if (isIndex) queue.push(...locs); else locs.forEach((l) => pages.add(normUrl(l)));
-    } catch { /* skip broken sitemap */ }
+    } catch (e) { opts.onError?.(e.message); }
   }
   return [...pages].slice(0, limit);
 }
@@ -72,8 +77,8 @@ export async function fetchPages(urls, { proxy = '', concurrency = 4, onProgress
 }
 
 /** Crawl: sitemap first, falling back to breadth-first link following from the start page. */
-export async function crawlSite(start, { proxy = '', maxPages = 50, onProgress = () => {}, signal, useSitemap = true } = {}) {
-  let urls = useSitemap ? await discoverSitemapUrls(start, { proxy, signal }, maxPages) : [];
+export async function crawlSite(start, { proxy = '', maxPages = 50, onProgress = () => {}, onError = () => {}, signal, useSitemap = true } = {}) {
+  let urls = useSitemap ? await discoverSitemapUrls(start, { proxy, signal, onError }, maxPages) : [];
   if (!urls.length) {
     const seen = new Set([normUrl(start)]); const q = [normUrl(start)]; urls = [];
     while (q.length && urls.length < maxPages) {
@@ -81,9 +86,9 @@ export async function crawlSite(start, { proxy = '', maxPages = 50, onProgress =
       try {
         const html = await fetchText(u, { proxy, signal });
         for (const l of extractLinks(html, u)) if (!seen.has(l)) { seen.add(l); q.push(l); }
-      } catch { /* skip */ }
+      } catch (e) { onError(e.message); }
       await sleep(50);
     }
   }
-  return fetchPages(urls.slice(0, maxPages), { proxy, onProgress, signal });
+  return fetchPages(urls.slice(0, maxPages), { proxy, onProgress: (p) => { if (p.error) onError(p.error); onProgress(p); }, signal });
 }

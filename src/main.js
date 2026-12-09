@@ -22,7 +22,8 @@ $('srcTabs').onclick = (e) => {
   document.querySelectorAll('.pane').forEach((p) => (p.hidden = p.dataset.p !== t));
 };
 const status = (m) => ($('srcStatus').textContent = m);
-const proxy = () => $('proxy').value.trim();
+const proxy = () => $('proxy').value.trim() || ($('pubProxy').checked ? 'https://api.allorigins.win/raw' : '');
+const firstErr = (arr) => (arr.length ? ` First problem: ${arr[0]}` : '');
 function addPages(list) {
   const m = new Map(S.pages.map((p) => [p.url, p]));
   for (const p of list) { const prev = m.get(p.url); m.set(p.url, prev ? { ...prev, ...Object.fromEntries(Object.entries(p).filter(([, v]) => v && v.length !== 0)) } : p); }
@@ -46,12 +47,17 @@ $('csvFile').onchange = async (e) => {
 };
 $('fetchUrls').onclick = async () => {
   const urls = $('urlList').value.split('\n').map((s) => s.trim()).filter(Boolean);
-  const got = await fetchPages(urls, { proxy: proxy(), onProgress: (p) => status(`Fetching ${p.done}/${p.total}${p.error ? ` – ${p.error}` : ''}`) });
-  addPages(got); status(`Fetched ${got.length}/${urls.length} pages. ${got.length < urls.length ? 'Failures are usually CORS – set a proxy.' : ''}`);
+  const errs = [];
+  const got = await fetchPages(urls, { proxy: proxy(), onProgress: (p) => { if (p.error) errs.push(p.error); status(`Fetching ${p.done}/${p.total}`); } });
+  addPages(got); status(`Fetched ${got.length}/${urls.length} pages.${firstErr(errs)}`);
 };
 $('crawlGo').onclick = async () => {
-  const got = await crawlSite($('crawlStart').value.trim(), { proxy: proxy(), maxPages: +$('crawlMax').value, useSitemap: $('useSitemap').checked, onProgress: (p) => status(`Crawled ${p.done}/${p.total}`) });
-  addPages(got); status(`Crawled ${got.length} pages.`);
+  const errs = [];
+  status('Crawling…');
+  try {
+    const got = await crawlSite($('crawlStart').value.trim(), { proxy: proxy(), maxPages: +$('crawlMax').value, useSitemap: $('useSitemap').checked, onError: (e) => errs.push(e), onProgress: (p) => status(`Crawled ${p.done}/${p.total}`) });
+    addPages(got); status(`Crawled ${got.length} pages.${got.length ? '' : firstErr(errs) || ' Nothing found.'}`);
+  } catch (e) { status(`Crawl failed: ${e.message}`); }
 };
 $('rawFiles').onchange = async (e) => {
   const fs = await readFiles(e.target.files);
@@ -121,6 +127,7 @@ async function buildContext() {
 $('go').onclick = async () => {
   if (!S.pages.length) return alert('Add some pages first.');
   const provider = $('provider').value;
+  if (provider === 'pollinations') $('queue').textContent = 'Free endpoint is rate limited: expect roughly one page every 10-20 s. Leave this tab open.';
   if (PROVIDERS[provider].needsKey && !$('apiKey').value) return alert('Enter an API key.');
   $('go').disabled = true; $('stop').hidden = false;
   const exclude = [...document.querySelectorAll('#excl input:not(:checked)')].map((i) => i.value);

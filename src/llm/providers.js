@@ -4,6 +4,7 @@ export const PROVIDERS = {
   openai:    { label: 'OpenAI',    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1-mini'], needsKey: true },
   anthropic: { label: 'Anthropic', models: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'], needsKey: true },
   gemini:    { label: 'Google Gemini', models: ['gemini-2.0-flash', 'gemini-1.5-pro'], needsKey: true },
+  pollinations: { label: 'Free – no signup (Pollinations, slower)', models: ['openai', 'mistral', 'llama'], needsKey: false },
   ollama:    { label: 'Ollama (local)', models: ['llama3.1', 'qwen2.5', 'mistral'], needsKey: false },
 };
 
@@ -39,6 +40,11 @@ export async function complete({ provider, model, apiKey, system, user, temperat
       const j = await post(`${ollamaUrl.replace(/\/$/, '')}/api/chat`, {},
         { model, stream: false, options: { temperature }, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }, signal);
       return j.message?.content || '';
+    }
+    case 'pollinations': {
+      const j = await post('https://text.pollinations.ai/openai', {},
+        { model, temperature, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }, signal);
+      return j.choices?.[0]?.message?.content || '';
     }
     case 'demo': return demoComplete(user);
     default: throw new Error(`Unknown provider ${provider}`);

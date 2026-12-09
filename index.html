@@ -49,7 +49,7 @@
     <label>Login / API key <input id="serpLogin"></label><label>Password <input id="serpPass" type="password"></label></div>
     <p class="note">Uses each page's top GSC query (or H1 if no GSC). Calls are billed by the provider.</p></details>
   <details><summary>Seed keywords &amp; questions</summary><textarea id="seeds" rows="5" placeholder="One per line. They are matched to the most relevant page."></textarea></details>
-  <details><summary>CORS proxy (for crawling &amp; SERP APIs)</summary><input id="proxy" placeholder="https://promptforge-proxy.yourname.workers.dev"><p class="note">Deploy <code>proxy/worker.js</code> to Cloudflare Workers (free). Needed for URL fetch, crawl and SerpAPI.</p></details>
+  <details open><summary>CORS proxy (for crawling &amp; SERP APIs)</summary><label class="chk"><input type="checkbox" id="pubProxy" checked> Use free public proxy (allorigins.win) when no custom proxy is set. Page URLs pass through that third party, so use it for public pages only.</label><input id="proxy" placeholder="Custom proxy: https://promptforge-proxy.yourname.workers.dev"><p class="note">Deploy <code>proxy/worker.js</code> to Cloudflare Workers (free). Needed for URL fetch, crawl and SerpAPI.</p></details>
 </section>
 
 <section class="card"><h2><span>4</span> Pages <small id="pageCount"></small></h2>
