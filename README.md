@@ -1,5 +1,7 @@
 # PromptForge
 
+**Live demo: https://schinchu.github.io/promptforge/** · [Source](https://github.com/Schinchu/promptforge)
+
 Generate the natural-language prompts people type into ChatGPT, Perplexity, Gemini and Google AI Mode — from **any page on your website**: blog posts, products, collections/categories, service pages, pricing, local/location pages, case studies, docs, home/landing pages.
 
 It does not track AI visibility. It produces a clean prompt list (CSV/XLSX) to import into an AI-visibility tracker.

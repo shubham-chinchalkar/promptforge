@@ -2,7 +2,7 @@
 export const PROVIDERS = {
   demo:      { label: 'Demo (offline, no key)', models: ['template'], needsKey: false },
   openai:    { label: 'OpenAI',    models: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1-mini'], needsKey: true },
-  anthropic: { label: 'Anthropic', models: ['claude-sonnet-4-5', 'claude-haiku-4-5'], needsKey: true },
+  anthropic: { label: 'Anthropic', models: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'], needsKey: true },
   gemini:    { label: 'Google Gemini', models: ['gemini-2.0-flash', 'gemini-1.5-pro'], needsKey: true },
   ollama:    { label: 'Ollama (local)', models: ['llama3.1', 'qwen2.5', 'mistral'], needsKey: false },
 };
