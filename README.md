@@ -1,5 +1,7 @@
 # PromptForge
 
+[![CI](https://github.com/shubham-chinchalkar/promptforge/actions/workflows/ci.yml/badge.svg)](https://github.com/shubham-chinchalkar/promptforge/actions/workflows/ci.yml) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/shubham-chinchalkar/promptforge?display_name=tag)](https://github.com/shubham-chinchalkar/promptforge/releases)
+
 **Live demo: https://shubham-chinchalkar.github.io/promptforge/** · [Source](https://github.com/shubham-chinchalkar/promptforge)
 
 Generate the natural-language prompts people type into ChatGPT, Perplexity, Gemini and Google AI Mode — from **any page on your website**: blog posts, products, collections/categories, service pages, pricing, local/location pages, case studies, docs, home/landing pages.
