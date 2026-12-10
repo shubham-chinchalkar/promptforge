@@ -1,6 +1,6 @@
 # PromptForge
 
-**Live demo: https://schinchu.github.io/promptforge/** · [Source](https://github.com/Schinchu/promptforge)
+**Live demo: https://shubham-chinchalkar.github.io/promptforge/** · [Source](https://github.com/shubham-chinchalkar/promptforge)
 
 Generate the natural-language prompts people type into ChatGPT, Perplexity, Gemini and Google AI Mode — from **any page on your website**: blog posts, products, collections/categories, service pages, pricing, local/location pages, case studies, docs, home/landing pages.
 
